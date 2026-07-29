@@ -1,0 +1,648 @@
+\documentclass[11pt]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+
+% Header
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Directional Fisher Information and Navier--Stokes Regularity}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bfu}{\mathbf{u}}
+\newcommand{\bfx}{\mathbf{x}}
+\newcommand{\bfy}{\mathbf{y}}
+\newcommand{\bfomega}{\boldsymbol{\omega}}
+\newcommand{\bfxi}{\boldsymbol{\xi}}
+\newcommand{\norm}[1]{\left\| #1 \right\|}
+\newcommand{\abs}[1]{\left| #1 \right|}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Dtwo}{\mathcal{D}_2}
+
+% Paragraphs
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.3em}
+
+\begin{document}
+
+% Title
+\begin{center}
+{\LARGE\bfseries An Enstrophy-Weighted Directional Fisher Information\\[0.3em] Regularity Criterion for the 3D Navier--Stokes Equations}\\[2em]
+{\large David Kogan}\\[0.5em]
+{\normalsize Independent Researcher}\\[0.3em]
+{\small\texttt{davidkny22@gmail.com}}\\[1.5em]
+{\normalsize May 3, 2026}
+\end{center}
+
+\vspace{0.5em}
+
+\noindent\textbf{MSC 2020:} 35Q30, 35B65, 76D03, 76D05.\\
+\noindent\textbf{Keywords:} Navier--Stokes equations, regularity criterion, vorticity direction, enstrophy, Fisher information, vortex stretching.
+
+\vspace{1em}
+
+% Abstract
+\begin{abstract}
+\noindent We develop an approach to the regularity problem for the three-dimensional incompressible Navier--Stokes equations grounded in the scale-dependent competition between negentropic concentration and entropic dissipation, formalized through Fisher-information-type functionals. We introduce the enstrophy-weighted directional Fisher information $\Dtwo(t) = \int_{\R^3}\abs{\bfomega}^2\abs{\nabla\bfxi}^2\dd\bfx$, where $\bfomega$ is the vorticity and $\bfxi = \bfomega/\abs{\bfomega}$ its direction, and prove that
+\[
+\int_0^T \Dtwo(t)^{2/3}\dd t < \infty \quad\Longrightarrow\quad \text{regularity on } [0,T].
+\]
+The exponent $2/3$ is exactly scale-critical. The proof exploits an algebraic identity: the divergence-free condition $\nabla \cdot \bfomega = 0$ eliminates all \emph{derivatives} of the vorticity magnitude from the vortex stretching integral, leaving an estimate in terms of angular variation weighted by enstrophy. The result provides a scale-critical continuation criterion related to the geometric program of Constantin--Fefferman \cite{ConstantinFefferman1993} and Beir\~ao da Veiga--Berselli \cite{BdVBerselli2002}, replacing pointwise or unweighted alignment hypotheses with a single enstrophy-weighted integral quantity.
+\end{abstract}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The equations and the regularity problem}
+
+The three-dimensional incompressible Navier--Stokes equations,
+\begin{equation}\label{eq:NS}
+\partial_t \bfu + (\bfu \cdot \nabla)\bfu = -\nabla p + \nu \Delta \bfu, \qquad \nabla \cdot \bfu = 0,
+\end{equation}
+govern the velocity $\bfu(\bfx,t)$ of an incompressible fluid with kinematic viscosity $\nu > 0$ and pressure $p(\bfx,t)$. The vorticity $\bfomega = \nabla \times \bfu$ satisfies
+\begin{equation}\label{eq:vort}
+\partial_t \bfomega + (\bfu \cdot \nabla)\bfomega = (\bfomega \cdot \nabla)\bfu + \nu \Delta \bfomega.
+\end{equation}
+Given smooth initial data $\bfu_0$ with finite energy $E_0 = \frac{1}{2}\int_{\R^3}\abs{\bfu_0}^2\dd\bfx < \infty$, local existence of smooth solutions is classical \cite{Kato1984}. Whether such solutions persist for all time or can develop finite-time singularities---points where the vorticity $\bfomega$ becomes unbounded---remains one of the central open problems in mathematical physics \cite{Fefferman2000}.
+
+\subsection{Entropy, negentropy, and the scale-dependent competition}\label{sec:framework}
+
+The dynamics of three-dimensional Navier--Stokes can be understood as a competition between two opposing mechanisms operating across spatial scales. The conceptual vocabulary of entropy and negentropy in physical systems traces to Schr\"odinger \cite{Schrodinger1944}, who identified the tendency of living systems to maintain organized structure against thermodynamic dissolution; we adopt this language to describe the analogous competition within fluid dynamics.
+
+The nonlinear advection term $(\bfu \cdot \nabla)\bfu$ acts as a \emph{negentropic} mechanism: it redistributes energy from large spatial scales into smaller ones. As fluid structures shear against their surroundings, they tear into smaller, faster structures, concentrating the same energy into tighter quarters and steepening velocity gradients. The primary danger is \emph{vortex stretching}---the process by which macroscopic velocity gradients elongate microscopic vortex structures, thinning them and amplifying their rotation.
+
+The viscous term $\nu\Delta\bfu$ acts as an \emph{entropic} mechanism: it smooths velocity gradients, converting kinetic energy irreversibly into heat. Viscosity penalizes sharp gradients quadratically---the steeper the gradient, the more aggressively viscosity attacks it.
+
+These two mechanisms do not simply partition by scale. Rather, they oscillate in a cycle: negentropic concentration builds structure at some intermediate scale, the sharpening structure triggers intensified viscous dissipation, the dissipation dissolves the structure and disperses the energy, and the cycle begins again at a different scale. The broadest scale is ultimately stable---conservation of total energy provides a rigid ceiling that cannot be breached. The central question is whether any intermediate-scale episode of concentration can escape this cycle and sharpen to infinity before dissipation intervenes.
+
+This entropy-negentropy framework motivates a specific approach to the regularity problem. Rather than imposing direct pointwise or unweighted amplitude criteria (as in the Prodi--Serrin \cite{Prodi1959, Serrin1962} or Beale--Kato--Majda \cite{BKM1984} conditions), we seek functionals that measure the \emph{geometric sharpness} of the vorticity distribution---quantifying how coherent or disordered the vorticity direction field is---and ask whether such functionals can remain controlled under the Navier--Stokes evolution.
+
+The natural mathematical formalization of ``sharpness'' is Fisher information \cite{Fisher1925}: a family of functionals, originating in statistical estimation theory, that measure how steeply a distribution varies. High Fisher information corresponds to concentrated, structured distributions (negentropic states); low Fisher information corresponds to smooth, spread-out distributions (entropic states). Fisher-information-type functionals have recently been used to resolve global regularity for the space-homogeneous Landau equation \cite{GuillenSilvestre2025}, a nonlinear kinetic equation with structural parallels to Navier--Stokes; in that setting, Fisher information serves as a Lyapunov functional with strict monotonicity. The present work develops Fisher-information-type functionals for incompressible Navier--Stokes---a direction that, to our knowledge, has not been explored. We emphasize that the analogy with the Landau result is \emph{motivational}: the functional $\Dtwo$ introduced below is not shown to be monotone, and our criterion is conditional rather than unconditional.
+
+\subsection{Advective transfer versus vortex stretching}
+
+Not all nonlinear energy transfer is dangerous. In two-dimensional Navier--Stokes, the nonlinear term freely redistributes energy between scales, yet global regularity was established by Ladyzhenskaya \cite{Ladyzhenskaya1969}. The two-dimensional cascade cannot cause blow-up regardless of its intensity.
+
+The sole mechanism distinguishing three dimensions from two is vortex stretching: the term $(\bfomega \cdot \nabla)\bfu$ in \eqref{eq:vort}, which amplifies vorticity magnitude by elongating vortex structures along velocity gradients. This mechanism is identically zero in two dimensions. It is the \emph{only} source of enstrophy growth, as we make precise in Section \ref{sec:angular}. This observation is central to the present work: rather than attempting to control all nonlinear transfer (which includes the harmless advective component), we isolate and control only the stretching component.
+
+\subsection{The classical and geometric landscapes}
+
+The classical landscape of conditional regularity criteria begins with the Prodi--Serrin conditions \cite{Prodi1959, Serrin1962}: $\bfu \in L^a(0,T; L^b(\R^3))$ with $2/a + 3/b = 1$ implies regularity. The Beale--Kato--Majda criterion \cite{BKM1984} for 3D Euler, together with its Navier--Stokes analogues, shows that blow-up at time $T^*$ requires $\int_0^{T^*}\norm{\bfomega}_{L^\infty}\dd t = \infty$. Escauriaza, Seregin, and \v{S}ver\'ak \cite{ESS2003} established the critical $L^3$ endpoint. These criteria control the \emph{amplitude} of velocity or vorticity without exploiting its geometric structure.
+
+A different approach, initiated by Constantin \cite{Constantin1990, Constantin1994} and developed by Constantin and Fefferman \cite{ConstantinFefferman1993}, exploits the observation that vortex stretching is governed by the \emph{alignment geometry} of the vorticity direction field $\bfxi = \bfomega/\abs{\bfomega}$. Constantin's singular-integral representation of the stretching factor $\sigma = \bfxi \cdot S\bfxi$ contains a geometric kernel that vanishes when $\bfxi(\bfx + \bfy) = \pm\bfxi(\bfx)$: perfectly coherent vorticity direction suppresses stretching. Constantin and Fefferman \cite{ConstantinFefferman1993} proved that regularity follows if $\bfxi$ satisfies a pointwise Lipschitz condition in regions of large $\abs{\bfomega}$; see also \cite{CFM1996} for related geometric constraints on the 3D Euler equations.
+
+Beir\~ao da Veiga and Berselli \cite{BdVBerselli2002} extended this to integral conditions; one common formulation of their result gives regularity under $\nabla\bfxi \in L^a(0,T; L^b(\R^3))$ with $2/a + 3/b = 1/2$ (their main theorem is stated more generally via angular coherence conditions with H\"older exponents). Gruji\'c and Guberovi\'c \cite{GrujicGuberovic2010} introduced a hybrid framework coupling vorticity magnitude with directional coherence in a localized, scaling-invariant setting. The comprehensive survey of Beir\~ao da Veiga, Giga, and Gruji\'c \cite{BdVGigaGrujic2018} provides a thorough account of this program.
+
+The classical Constantin--Fefferman and Beir\~ao da Veiga--Berselli criteria control $\nabla\bfxi$ through pointwise or \emph{unweighted} Sobolev norms, treating directional disorder with equal severity regardless of whether it occurs where vorticity is intense or negligible. The present work introduces a criterion that couples directional disorder to vorticity intensity through the natural enstrophy weight.
+
+\subsection{The enstrophy-weighted directional Fisher information}\label{sec:intro_D2}
+
+The functional at the center of this work is
+\begin{equation}\label{eq:D2_intro}
+\Dtwo(t) = \int_{\R^3}\abs{\bfomega}^2\abs{\nabla\bfxi}^2\dd\bfx,
+\end{equation}
+which we call the \emph{enstrophy-weighted directional Fisher information}. It admits the intrinsic representation $\Dtwo = \int(\abs{\nabla\bfomega}^2 - \abs{\nabla\abs{\bfomega}}^2)\dd\bfx$, measuring the angular part of enstrophy dissipation.
+
+This functional interpolates between two classical objects. Constantin \cite{Constantin1990} derived an unconditional a priori bound on $\int\abs{\bfomega}\abs{\nabla\bfxi}^2\dd\bfx$---a quantity carrying \emph{one} power of $\abs{\bfomega}$---as a consequence of the energy inequality. Beir\~ao da Veiga and Berselli \cite{BdVBerselli2002} control the unweighted norm $\norm{\nabla\bfxi}_{L^b}$. The functional $\Dtwo$ carries \emph{two} powers of $\abs{\bfomega}$, and it is precisely this additional power that enables a Cauchy--Schwarz splitting of the stretching integral and the subsequent Gr\"onwall closure.
+
+More precisely, $\Dtwo$ is the enstrophy-weighted Dirichlet energy of the vorticity direction $\bfxi$ viewed as a map to $S^2$. The term ``directional Fisher information'' is used by analogy with Fisher-type measures of distributional sharpness \cite{Fisher1925}; a literal Fisher--Rao interpretation \cite{Amari2000} would require specifying a statistical model on the sphere, which we do not pursue here.
+
+The integrability exponent $2/3$ arises from the Navier--Stokes scaling: under $\bfu_\lambda(\bfx,t) = \lambda\bfu(\lambda\bfx,\lambda^2 t)$, the quantity $\int\Dtwo^{2/3}\dd t$ is the unique scale-invariant time integral of $\Dtwo$, placing the criterion at the same Prodi--Serrin scaling tier as the Beir\~ao da Veiga--Berselli condition and the Beale--Kato--Majda criterion.
+
+\subsection{Statement of the main result}
+
+\begin{theorem}\label{thm:main}
+Let $0 < T < \infty$, and let $\bfu$ be a Leray--Hopf solution \cite{Leray1934} of \eqref{eq:NS} on $[0,T]$ with divergence-free initial data $\bfu_0 \in H^1(\R^3)$, and suppose $\bfu$ is a strong solution on $[0,T')$ for every $T' < T$. Define
+\begin{equation}\label{eq:D2_thm}
+\Dtwo(t) = \int_{\R^3}\left(\abs{\nabla\bfomega}^2 - \abs{\nabla\abs{\bfomega}}^2\right)\dd\bfx.
+\end{equation}
+If
+\begin{equation}\label{eq:criterion}
+\int_0^T \Dtwo(t)^{2/3}\dd t < \infty,
+\end{equation}
+then
+\[
+\bfu \in L^\infty(0,T; H^1(\R^3)) \cap L^2(0,T; H^2(\R^3)),
+\]
+and hence $\bfu$ extends as a strong solution beyond $T$.
+\end{theorem}
+
+\begin{remark}[Relation to prior criteria]\label{rem:recovery}
+A \emph{global} Lipschitz bound $\norm{\nabla\bfxi}_{L^\infty} \leq L$, together with the energy inequality, implies the $\Dtwo$ criterion. However, the actual Constantin--Fefferman \cite{ConstantinFefferman1993} hypothesis is imposed only in the high-vorticity region $\{\abs{\bfomega} \geq \Lambda\}$; it does not control directional oscillation where vorticity is small, so it is not directly comparable to Theorem \ref{thm:main} without additional low-vorticity control. For the Beir\~ao da Veiga--Berselli \cite{BdVBerselli2002} criterion, the endpoint case $\nabla\bfxi \in L^4_t L^\infty_x$ implies the $\Dtwo$ criterion via H\"older and the energy-level bound $\bfomega \in L^2_t L^2_x$. The full Beir\~ao da Veiga--Berselli range $\nabla\bfxi \in L^a_t L^b_x$ with $2/a + 3/b = 1/2$ and finite $b$ is not known to be subsumed, because the interpolation introduces palinstrophy terms not controlled by the energy inequality.
+\end{remark}
+
+\begin{remark}[Comparison of hypotheses]\label{rem:strict}
+The $\Dtwo$ criterion and the prior directional criteria appear to be \emph{generally incomparable}. The enstrophy weight $\abs{\bfomega}^2$ in $\Dtwo$ permits large directional gradients $\abs{\nabla\bfxi}$ in regions where vorticity is small, which the unweighted Beir\~ao da Veiga--Berselli condition penalizes. Conversely, unweighted criteria can tolerate angular oscillation in a broader class of configurations where the weighted integral might diverge. The criteria occupy the same Prodi--Serrin scaling tier but access different geometric configurations.
+\end{remark}
+
+\medskip
+\noindent\textbf{Organization.} Section \ref{sec:spectral} describes the development of spectral Fisher information for Navier--Stokes, including results obtained and the structural reasons for the pivot to directional functionals. Section \ref{sec:prelim} fixes notation. Section \ref{sec:directional} defines the directional Fisher functional and discusses its properties. Section \ref{sec:angular} establishes the angular identity. Section \ref{sec:proof} proves Theorem \ref{thm:main}. Section \ref{sec:comparison} compares the result with existing criteria. Section \ref{sec:evolution} discusses the evolution of $\Dtwo$ and the $a=2$ cancellation. Section \ref{sec:discussion} poses the unconditional problem and discusses limitations.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Spectral Fisher information and the closure obstruction}\label{sec:spectral}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The entropy-negentropy framework described in \S\ref{sec:framework} suggests measuring the ``sharpness'' of the energy distribution across spatial scales. This section describes the spectral Fisher information approach, the partial results obtained, and the structural reasons that the approach cannot close by itself---motivating the pivot to directional functionals.
+
+\subsection{The Cheskidov--Shvydkoy dissipation wavenumber}
+
+In a Littlewood--Paley dyadic decomposition, the velocity field is partitioned into shells $\Delta_j\bfu = \bfu_j$ at spatial scale $\sim 2^{-j}$. Viscous dissipation at shell $j$ scales as $\nu 2^{2j}\norm{\bfu_j}_{L^2}^2$, while worst-case nonlinear transfer scales as $O(2^{(2+\varepsilon)j})$ for some $\varepsilon > 0$ depending on the norm. The supercritical gap between these exponents is the core obstruction to direct energy methods.
+
+Cheskidov and Shvydkoy \cite{CheskidovShvydkoy2014} formalized this competition by defining a dissipation wavenumber $\Lambda(t)$---the frequency threshold separating the cascade-dominated (negentropic) regime from the viscosity-dominated (entropic) regime. They proved $\Lambda(t) \in L^1(0,T)$ unconditionally for all Leray--Hopf weak solutions, and that $\Lambda(t) \in L^{5/2}(0,T)$ implies regularity. The gap between $L^1$ and $L^{5/2}$ integrability is a quantified target for the entropy-negentropy program.
+
+\subsection{Spectral Fisher information and its limitations}
+
+The spectral Fisher information of the energy spectrum $E(k,t)$ is
+\begin{equation}\label{eq:spectral_Fisher}
+I(t) = \int_0^\infty \frac{\abs{\partial_k E(k,t)}^2}{E(k,t)}\dd k.
+\end{equation}
+This measures how sharply the energy distribution varies across scales: a spectrum concentrated at one scale yields high $I$; a smoothly spread spectrum yields low $I$.
+
+This functional has a fundamental deficiency: it is \emph{location-blind}. A smooth spectral bump $E_K(k) = f(k-K)$ sliding to $K \to \infty$ maintains constant Fisher information despite penetrating into increasingly dangerous high frequencies. Additionally, spectral Fisher information is not monotonically decreasing under pure viscosity: while the classical de Bruijn identity \cite{Stam1959} guarantees that the Fisher information of a spatial probability density decreases under heat flow, the non-uniform $k^2$-weighted damping of the energy spectrum can increase relative spectral sharpness while reducing absolute amplitudes. These deficiencies preclude using unweighted spectral Fisher as a regularity criterion.
+
+A weighted variant,
+\begin{equation}\label{eq:weighted_Fisher}
+\mathcal{I}_\beta(t) = 4\int_0^\infty k^{2\beta+2}\abs{\partial_k\sqrt{E}}^2\dd k, \qquad \beta > \tfrac{1}{2},
+\end{equation}
+corrects the location-blindness and yields a genuine conditional criterion: by a Hardy inequality, $\norm{\bfu}_{\dot{H}^\beta}^2 \leq (2\beta+1)^{-2}\mathcal{I}_\beta$, so bounded $\mathcal{I}_\beta$ implies regularity for $\beta > 1/2$. Under pure viscosity, $\mathcal{I}_\beta$ is dissipated with a coefficient that vanishes exactly at $\beta = 1/2$---the same threshold appearing in the regularity criterion and the Navier--Stokes scaling. This concordance suggests the weighted Fisher functional is naturally aligned with the problem's structure.
+
+\subsection{The closure obstruction}\label{sec:closure}
+
+Despite these favorable properties, the weighted spectral Fisher cannot close the regularity argument. The evolution equation for $\mathcal{I}_\beta$ under Navier--Stokes dynamics takes the form
+\[
+\frac{d}{dt}\mathcal{I}_\beta = V_\beta + N_\beta,
+\]
+where $V_\beta$ is the viscous contribution (favorable for $\beta > 1/2$) and $N_\beta$ involves the nonlinear spectral transfer $T(k,t)$. The transfer function $T(k,t)$ is \emph{not determined by the scalar energy spectrum} $E(k,t)$: it depends on the phase relationships, polarizations, and triadic geometry of the Fourier modes. Two velocity fields with identical energy spectra can have completely different transfer functions (e.g., $\bfu$ and $-\bfu$ have the same $E(k)$ but opposite cubic transfer). No scalar spectral functional can determine its own nonlinear evolution.
+
+The precise missing quantity is the \emph{transfer-defect}
+\begin{equation}\label{eq:transfer_defect}
+\mathcal{R}_\beta(t) = \int_0^\infty k^{2\beta}\left|\partial_k\!\left(\frac{T}{\sqrt{E}}\right)\right|^2\dd k,
+\end{equation}
+which encodes the geometric and phase information discarded by the scalar spectrum. This obstruction is structural, not technical: it reflects the fundamental inadequacy of scalar spectral data for controlling the nonlinear Navier--Stokes dynamics, consistent with the barrier identified by Tao \cite{Tao2016} showing that generic estimates cannot suffice.
+
+\subsection{From spectral to geometric functionals}\label{sec:pivot}
+
+The spectral closure failure carries a precise lesson: regularity requires geometric information about the velocity field's internal structure that the energy spectrum discards. The vorticity direction field $\bfxi = \bfomega/\abs{\bfomega}$ encodes one essential piece of the geometric structure that the spectrum discards---it describes how the rotational axis varies across space. The spectral Fisher approach measured the right \emph{kind} of quantity (sharpness/concentration) but in the wrong \emph{domain} (scale-space rather than physical-space geometry). The directional Fisher approach, developed in the remainder of this paper, measures geometric sharpness directly.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Notation and preliminaries}\label{sec:prelim}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Throughout this paper, $c$ denotes a generic positive constant independent of $\bfu$, $\nu$, and $t$; distinct constants may be denoted by the same symbol. The viscosity $\nu$ is tracked explicitly.
+
+We work on $\R^3$ with standard Lebesgue spaces $L^p$ and Sobolev spaces $H^s$, $\dot{H}^s$. For a smooth divergence-free velocity field $\bfu$ with vorticity $\bfomega = \nabla \times \bfu$, we write
+\[
+\eta = \abs{\bfomega}, \qquad \bfxi = \frac{\bfomega}{\abs{\bfomega}} \quad (\text{where } \bfomega \neq 0),
+\]
+so that $\bfomega = \eta\bfxi$ with $\abs{\bfxi} = 1$. The strain tensor is $S = \frac{1}{2}(\nabla\bfu + (\nabla\bfu)^T)$, and the stretching rate along the vorticity direction is $\sigma = \bfxi \cdot S\bfxi$.
+
+The velocity is recovered from vorticity via the Biot--Savart law (see, e.g., \cite{MajdaBertozzi2002}), yielding $\norm{\nabla\bfu}_{L^2} = \norm{\bfomega}_{L^2}$ and $\norm{\bfu}_{L^6} \leq c\norm{\bfomega}_{L^2}$ for divergence-free fields on $\R^3$. We recall the Gagliardo--Nirenberg interpolation inequality \cite{Nirenberg1959}:
+\begin{equation}\label{eq:GN}
+\norm{f}_{L^3(\R^3)} \leq c\norm{f}_{L^2}^{1/2}\norm{\nabla f}_{L^2}^{1/2}.
+\end{equation}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The directional Fisher functional}\label{sec:directional}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{definition}\label{def:D2}
+The \emph{enstrophy-weighted directional Fisher information} is
+\begin{equation}\label{eq:D2}
+\Dtwo(t) = \int_{\R^3}\eta^2\abs{\nabla\bfxi}^2\dd\bfx.
+\end{equation}
+\end{definition}
+
+Since $\bfxi$ is undefined where $\bfomega = 0$, we use the intrinsic representation:
+
+\begin{proposition}\label{prop:intrinsic}
+For smooth $\bfomega$,
+\begin{equation}\label{eq:D2_intrinsic}
+\Dtwo = \int_{\R^3}\left(\abs{\nabla\bfomega}^2 - \abs{\nabla\eta}^2\right)\dd\bfx.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+From $\bfomega = \eta\bfxi$, we have $\partial_i\bfomega = (\partial_i\eta)\bfxi + \eta(\partial_i\bfxi)$. Since $\abs{\bfxi} = 1$ implies $\bfxi \cdot \partial_i\bfxi = 0$, the two terms are orthogonal, giving $\abs{\partial_i\bfomega}^2 = (\partial_i\eta)^2 + \eta^2\abs{\partial_i\bfxi}^2$. Summing over $i$ and rearranging yields \eqref{eq:D2_intrinsic}. The right-hand side is non-negative and well-defined even at zeros of $\bfomega$.
+\end{proof}
+
+\begin{remark}
+The functional $\Dtwo$ measures the \emph{angular part} of enstrophy dissipation. The full dissipation is $\int\abs{\nabla\bfomega}^2\dd\bfx = \int\abs{\nabla\eta}^2\dd\bfx + \Dtwo$. Thus $\Dtwo$ isolates the contribution from directional variation, discarding amplitude gradients.
+\end{remark}
+
+\begin{remark}[Rigorous interpretation at zeros of vorticity]\label{rem:zeros}
+On the open set $\{\abs{\bfomega} > 0\}$, the polar decomposition $\bfomega = \eta\bfxi$ and all associated identities hold classically. The functional $\Dtwo$ is \emph{defined} throughout this paper by the intrinsic expression
+\[
+\Dtwo = \int_{\R^3}\left(\abs{\nabla\bfomega}^2 - \abs{\nabla\abs{\bfomega}}^2\right)\dd\bfx,
+\]
+which is non-negative and well-defined regardless of zeros. We interpret the integrand $\eta\abs{\nabla\bfxi}$ intrinsically as $(\abs{\nabla\bfomega}^2 - \abs{\nabla\abs{\bfomega}}^2)^{1/2}$, extended by zero on $\{\bfomega = 0\}$. With this convention, $\eta^2\abs{\nabla\bfxi}^2 \leq \abs{\nabla\bfomega}^2$ a.e., and the polar expression agrees with the intrinsic one on $\{\abs{\bfomega} > 0\}$ by dominated convergence with majorant $\abs{\nabla\bfomega}^2 \in L^1$. The key bound $\abs{H} \leq c\int\abs{\bfu}\eta^2\abs{\nabla\bfxi}\dd\bfx$ (equation \eqref{eq:H_bound}) holds on $\{\abs{\bfomega} > 0\}$ and extends to the full domain since the integrand vanishes where $\bfomega = 0$.
+\end{remark}
+
+The weight exponent $a = 2$ in $\int\eta^a\abs{\nabla\bfxi}^2\dd\bfx$ is distinguished by three properties:
+
+\emph{Scaling.} Under $\bfu_\lambda(\bfx,t) = \lambda\bfu(\lambda\bfx,\lambda^2 t)$, the family $\mathcal{D}_a$ scales as $\lambda^{2a-1}$. The integrability $\mathcal{D}_a \in L^p_t$ is scale-invariant when $p(2a-1) = 2$. At $a = 2$, this gives $p = 2/3$.
+
+\emph{Cancellation.} In the evolution $\frac{d}{dt}\mathcal{D}_a$, the direct vortex-stretching amplification term $a\int\eta^a\sigma\abs{\nabla\bfxi}^2\dd\bfx$ cancels exactly against a projection derivative term when $a = 2$. This cancellation is specific to the incompressible three-dimensional vorticity-stretching structure shared by Euler and Navier--Stokes (see Section \ref{sec:evolution}).
+
+\emph{Zero-safety.} The intrinsic form \eqref{eq:D2_intrinsic} requires no regularization at zeros of $\bfomega$.
+
+An important limitation: $\Dtwo$ controls the geometry of vortex stretching but not all shell-to-shell energy transfer. Two-dimensional flows have $\Dtwo = 0$ (constant vorticity direction) yet exhibit nonzero spectral transfer. However, as established in \S\ref{sec:angular}, advective transfer contributes zero to enstrophy growth. Only stretching can grow enstrophy, and stretching is what $\Dtwo$ controls.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The angular identity}\label{sec:angular}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The enstrophy $Y(t) = \norm{\bfomega(t)}_{L^2}^2$ evolves as
+\begin{equation}\label{eq:enstrophy}
+\frac{1}{2}Y'(t) + \nu\norm{\nabla\bfomega}_{L^2}^2 = H(t),
+\end{equation}
+where
+\begin{equation}\label{eq:H}
+H(t) = \int_{\R^3}\bfomega \cdot S\bfomega\dd\bfx
+\end{equation}
+is the vortex stretching integral. The advective transport $-(\bfu \cdot \nabla)\bfomega$ contributes zero:
+\[
+\int_{\R^3}\bfomega \cdot [(\bfu \cdot \nabla)\bfomega]\dd\bfx = \frac{1}{2}\int_{\R^3}\bfu \cdot \nabla\abs{\bfomega}^2\dd\bfx = 0,
+\]
+by $\nabla \cdot \bfu = 0$. Thus $H(t)$ is the \emph{sole source} of enstrophy growth.
+
+The following identity shows that $H(t)$ depends only on angular derivatives of the vorticity direction, with amplitude derivatives eliminated by the divergence-free structure. This is the central technical observation of the paper.
+
+\begin{proposition}[Angular identity]\label{prop:angular}
+For smooth divergence-free $\bfu$ with sufficient decay,
+\begin{equation}\label{eq:angular}
+(\bfomega \cdot \nabla)\bfomega = \eta^2\left[(\bfxi \cdot \nabla)\bfxi - \bfxi(\nabla \cdot \bfxi)\right],
+\end{equation}
+and consequently
+\begin{equation}\label{eq:H_angular}
+H(t) = -\int_{\R^3}\eta^2\,\bfu \cdot \left[(\bfxi \cdot \nabla)\bfxi - \bfxi(\nabla \cdot \bfxi)\right]\dd\bfx.
+\end{equation}
+The integrand of \eqref{eq:H_angular} depends only on $\nabla\bfxi$, not on $\nabla\eta$.
+\end{proposition}
+
+\begin{proof}
+Expanding $(\bfomega \cdot \nabla)\bfomega = \eta(\bfxi \cdot \nabla)(\eta\bfxi) = \eta[(\bfxi \cdot \nabla\eta)\bfxi + \eta(\bfxi \cdot \nabla)\bfxi]$. Since $\nabla \cdot \bfomega = \nabla \cdot (\eta\bfxi) = \bfxi \cdot \nabla\eta + \eta\nabla \cdot \bfxi = 0$, we have $\bfxi \cdot \nabla\eta = -\eta\nabla \cdot \bfxi$. Substituting:
+\[
+(\bfomega \cdot \nabla)\bfomega = \eta[-\eta(\nabla \cdot \bfxi)\bfxi + \eta(\bfxi \cdot \nabla)\bfxi] = \eta^2[(\bfxi \cdot \nabla)\bfxi - \bfxi(\nabla \cdot \bfxi)].
+\]
+For \eqref{eq:H_angular}: $H = \int\omega_i\omega_j\partial_j u_i\dd\bfx$ (the antisymmetric part of $\nabla\bfu$ drops since $\omega_i\omega_j$ is symmetric). Integration by parts gives $H = -\int u_i\partial_j(\omega_i\omega_j)\dd\bfx$, and $\partial_j(\omega_i\omega_j) = [(\bfomega \cdot \nabla)\bfomega]_i$ by $\nabla \cdot \bfomega = 0$. Substituting \eqref{eq:angular} yields \eqref{eq:H_angular}.
+\end{proof}
+
+The physical content of Proposition \ref{prop:angular} is that the divergence-free constraint $\nabla \cdot \bfomega = 0$ removes \emph{derivatives} of the vorticity magnitude $\eta$ from the stretching integral, leaving an estimate in terms of the angular variation $\nabla\bfxi$ weighted by enstrophy density $\eta^2$. The stretching integral still depends on vorticity magnitude through the weight $\eta^2$ and through the velocity $\bfu$ (which is nonlocally determined by $\bfomega$ via Biot--Savart), but the amplitude \emph{gradient} $\nabla\eta$ is absent. It is this elimination that connects the stretching bound to the directional Fisher information $\Dtwo$.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Proof of the main result}\label{sec:proof}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+We first establish the estimate for smooth solutions, where the polar decomposition $\bfomega = \eta\bfxi$ holds classically on $\{\abs{\bfomega} > 0\}$. For a strong solution with $\bfu_0 \in H^1$, standard parabolic regularization gives smoothness for $t > 0$; the estimates below are applied on $[\varepsilon, T')$, yielding $Y(t) \leq Y(\varepsilon)\exp(2C_\nu\int_\varepsilon^t\Dtwo(s)^{2/3}\dd s)$, and extended to $[0,T')$ by passing $\varepsilon \downarrow 0$ using the strong-solution continuity $\bfomega(\varepsilon) \to \bfomega_0$ in $L^2$.
+
+From Proposition \ref{prop:angular}, since $\abs{(\bfxi \cdot \nabla)\bfxi - \bfxi(\nabla \cdot \bfxi)} \leq c\abs{\nabla\bfxi}$, we obtain
+\begin{equation}\label{eq:H_bound}
+\abs{H} \leq c\int_{\R^3}\abs{\bfu}\,\eta^2\abs{\nabla\bfxi}\dd\bfx.
+\end{equation}
+Applying Cauchy--Schwarz, splitting the integrand as $(\eta\abs{\nabla\bfxi})\cdot(\abs{\bfu}\eta)$,
+\begin{equation}\label{eq:CS}
+\abs{H} \leq c\left(\int\eta^2\abs{\nabla\bfxi}^2\dd\bfx\right)^{1/2}\left(\int\abs{\bfu}^2\eta^2\dd\bfx\right)^{1/2} = c\,\Dtwo^{1/2}\norm{\bfu\bfomega}_{L^2}.
+\end{equation}
+By H\"older with exponents $6$ and $3$, then Sobolev embedding and Biot--Savart,
+\[
+\norm{\bfu\bfomega}_{L^2} \leq \norm{\bfu}_{L^6}\norm{\bfomega}_{L^3} \leq c\norm{\bfomega}_{L^2}\cdot c\norm{\bfomega}_{L^2}^{1/2}\norm{\nabla\bfomega}_{L^2}^{1/2} = c\norm{\bfomega}_{L^2}^{3/2}\norm{\nabla\bfomega}_{L^2}^{1/2},
+\]
+using the Gagliardo--Nirenberg interpolation \eqref{eq:GN}. Combining:
+\begin{equation}\label{eq:stretch_bound}
+\abs{H} \leq c\,\Dtwo^{1/2}\norm{\bfomega}_{L^2}^{3/2}\norm{\nabla\bfomega}_{L^2}^{1/2}.
+\end{equation}
+Writing $Y = \norm{\bfomega}_{L^2}^2$ and $P = \norm{\nabla\bfomega}_{L^2}^2$, this is $\abs{H} \leq c\,\Dtwo^{1/2}Y^{3/4}P^{1/4}$. Young's inequality with exponents $4$ and $4/3$ gives
+\begin{equation}\label{eq:Young}
+\abs{H} \leq \frac{\nu}{2}P + C_\nu\Dtwo^{2/3}Y,
+\end{equation}
+where $C_\nu = C\nu^{-1/3}$. Substituting into the enstrophy equation \eqref{eq:enstrophy}:
+\begin{equation}\label{eq:enstrophy_ineq}
+\frac{1}{2}Y' + \frac{\nu}{2}P \leq C_\nu\Dtwo^{2/3}Y.
+\end{equation}
+Discarding the non-negative palinstrophy term on the left gives $Y' \leq 2C_\nu\Dtwo^{2/3}Y$. By Gr\"onwall's inequality,
+\begin{equation}\label{eq:Gronwall}
+Y(t) \leq Y(0)\exp\!\left(2C_\nu\int_0^t\Dtwo(s)^{2/3}\dd s\right).
+\end{equation}
+If $\int_0^T\Dtwo(t)^{2/3}\dd t < \infty$, then $\sup_{t < T}Y(t) < \infty$. Retaining the palinstrophy term in \eqref{eq:enstrophy_ineq} and integrating in time also gives $\int_0^T P(t)\dd t < \infty$. Since $\norm{\nabla\bfu}_{L^2} = \norm{\bfomega}_{L^2}$ for divergence-free fields on $\R^3$, and the elliptic estimate $\norm{\bfu}_{H^2} \leq c(\norm{\bfu}_{L^2} + \norm{\bfomega}_{L^2} + \norm{\nabla\bfomega}_{L^2})$ holds via Biot--Savart \cite{MajdaBertozzi2002}, these bounds yield
+\[
+\bfu \in L^\infty(0,T; H^1(\R^3)) \cap L^2(0,T; H^2(\R^3)).
+\]
+This is the natural strong-solution continuation class. To complete the argument: let $[0,T^*)$ be the maximal interval of strong existence. By Kato's local well-posedness \cite{Kato1984}, the existence time from $H^1$ data depends only on the $H^1$ norm and $\nu$. Take a sequence $t_n \uparrow T$. Since $\sup_{t < T}\norm{\bfu(t)}_{H^1} < \infty$, the local existence time from data $\bfu(t_n)$ is bounded below by some $\tau > 0$ independent of $n$. For $n$ sufficiently large, $T - t_n < \tau$, so the strong solution starting from $\bfu(t_n)$ extends past $T$. Uniqueness of strong solutions patches this extension to the original solution, giving $T^* > T$.
+\end{proof}
+
+\begin{proposition}[Scale criticality]\label{prop:scaling}
+Under $\bfu_\lambda(\bfx,t) = \lambda\bfu(\lambda\bfx,\lambda^2 t)$, the quantity $\int_0^T\Dtwo^{2/3}\dd t$ is scale-invariant.
+\end{proposition}
+
+\begin{proof}
+We have $\bfomega_\lambda = \lambda^2\bfomega(\lambda\bfx,\lambda^2 t)$ and $\nabla_x\bfxi_\lambda = \lambda\nabla\bfxi(\lambda\bfx,\lambda^2 t)$, giving $\Dtwo[\bfu_\lambda](t) = \lambda^3\Dtwo[\bfu](\lambda^2 t)$ after the change of variables $\bfx \mapsto \bfx/\lambda$. Then $\int(\lambda^3)^{2/3}\Dtwo[\bfu](\lambda^2 t)^{2/3}\dd t = \int\Dtwo[\bfu](s)^{2/3}\dd s$ via $s = \lambda^2 t$.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Comparison with existing criteria}\label{sec:comparison}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Constantin--Fefferman (1993)}
+
+The criterion of \cite{ConstantinFefferman1993} imposes directional coherence in the high-vorticity region $\{\abs{\bfomega} \geq \Lambda\}$: the angle between $\bfxi(\bfx)$ and $\bfxi(\bfy)$ must be controlled by $\abs{\bfx - \bfy}/\rho$ wherever both vorticities are large. Theorem \ref{thm:main} replaces this localized pointwise condition with a global integral. A \emph{global} Lipschitz bound on $\bfxi$ would imply the $\Dtwo$ criterion, but the actual Constantin--Fefferman hypothesis is silent in the low-vorticity region, where $\abs{\nabla\bfxi}$ can oscillate freely without violating their condition yet contributing to $\Dtwo$. The two criteria are therefore generally incomparable: ours replaces a pointwise high-vorticity coherence condition with an enstrophy-weighted integral condition, while theirs is more permissive in low-vorticity regions (where their condition is vacuous).
+
+\subsection{Beir\~ao da Veiga--Berselli (2002)}
+
+At the endpoint $(a,b) = (4,\infty)$, the condition $\nabla\bfxi \in L^4_t L^\infty_x$ implies the $\Dtwo$ criterion: $\Dtwo \leq \norm{\nabla\bfxi}_{L^\infty}^2\norm{\bfomega}_{L^2}^2$, and $\int\Dtwo^{2/3}\dd t < \infty$ follows by H\"older and the energy-level bound $\bfomega \in L^2_t L^2_x$. For finite $b$, however, the interpolation $\norm{\bfomega}_{L^{2b/(b-2)}} \lesssim \norm{\bfomega}_{L^2}^{1-3/b}\norm{\nabla\bfomega}_{L^2}^{3/b}$ introduces palinstrophy, which is not controlled by the energy inequality. Thus the full Beir\~ao da Veiga--Berselli range is not known to be subsumed by the $\Dtwo$ criterion. The two criteria are related at the $L^4_t L^\infty_x$ endpoint but are generally incomparable across the full parameter range.
+
+\subsection{Gruji\'c--Guberovi\'c (2010)}
+
+The hybrid framework of \cite{GrujicGuberovic2010} couples vorticity magnitude with a H\"older coherence modulus in a localized setting. Both their criterion and Theorem \ref{thm:main} share the philosophy of weighting directional control by vorticity intensity, but the analytical machineries differ (analyticity radius and sparseness versus Sobolev interpolation and Gr\"onwall). The criteria appear to be incomparable.
+
+\subsection{Constantin (1990)}
+
+The closest predecessor to $\Dtwo$ is the a priori estimate in \cite{Constantin1990}, which bounds the space-time integral $\int_0^T\int\abs{\bfomega}\abs{\nabla\bfxi}^2\dd\bfx\dd t$ in terms of initial data. More precisely (see \cite{BdVBerselli2002}):
+\[
+\norm{\bfomega(t)}_{L^1} + \nu\int_0^t\!\!\int_{\{\abs{\bfomega}>0\}}\abs{\bfomega}\abs{\nabla\bfxi}^2\dd\bfx\dd s \leq \norm{\bfomega_0}_{L^1} + \tfrac{2}{\nu}\norm{\bfu_0}_{L^2}^2.
+\]
+That functional carries \emph{one} power of $\abs{\bfomega}$ and serves as an unconditional geometric estimate, not a regularity hypothesis. The additional power of $\abs{\bfomega}$ in $\Dtwo$ is what enables the Cauchy--Schwarz step \eqref{eq:CS} and the subsequent Gr\"onwall closure.
+
+\subsection{The angular identity as a bridge}
+
+The key observation used here is the angular identity (Proposition \ref{prop:angular}), which eliminates amplitude derivatives from the vortex stretching integral via the divergence-free constraint $\nabla \cdot \bfomega = 0$. The main estimate combines this elementary identity with a scale-critical enstrophy-weighted Cauchy--Schwarz splitting. The resulting expression involves only the angular gradient $\nabla\bfxi$ weighted by $\eta^2$, which is precisely what $\Dtwo$ measures. The velocity $\bfu$ remains in the bound and is nonlocally determined by $\bfomega$ through Biot--Savart; thus the criterion does not decouple magnitude from geometry entirely. Rather, it isolates the \emph{differential} geometric content of the stretching mechanism.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evolution of $\Dtwo$ and the $a = 2$ cancellation}\label{sec:evolution}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We conclude the technical development with a formal structural observation about the evolution of the family $\mathcal{D}_a = \int\eta^a\abs{\nabla\bfxi}^2\dd\bfx$ that may be relevant to the unconditional question. The computations below are carried out on $\{\abs{\bfomega} > 0\}$ for smooth solutions; a complete rigorous treatment would require regularization and careful control of the zero set.
+
+\subsection{Direction evolution equations}
+
+Writing $\bfomega = \eta\bfxi$, the vorticity equation \eqref{eq:vort} yields the polar decomposition
+\begin{align}
+D_t\eta &= \sigma\eta + \nu(\Delta\eta - \eta\abs{\nabla\bfxi}^2), \label{eq:eta_evol}\\
+D_t\bfxi &= P_{\bfxi^\perp}S\bfxi + \nu\!\left(\Delta\bfxi + \abs{\nabla\bfxi}^2\bfxi + 2\nabla\log\eta \cdot \nabla\bfxi\right), \label{eq:xi_evol}
+\end{align}
+where $D_t = \partial_t + \bfu \cdot \nabla$, $\sigma = \bfxi \cdot S\bfxi$, and $P_{\bfxi^\perp} = I - \bfxi \otimes \bfxi$.
+
+\subsection{The cancellation at $a = 2$}
+
+Computing $\frac{d}{dt}\mathcal{D}_a$ formally, the direct stretching amplification $a\int\eta^a\sigma\abs{\nabla\bfxi}^2\dd\bfx$ cancels exactly against the corresponding projection derivative term when $a = 2$. The non-viscous contribution reduces to
+\begin{equation}\label{eq:N_D2}
+\mathcal{N}_{\Dtwo} = 2\int\eta^2\partial_i\bfxi \cdot (\partial_i S)\bfxi\dd\bfx + 2\int\eta^2\partial_i\bfxi \cdot S\partial_i\bfxi\dd\bfx - 2\int\eta^2\partial_i\bfxi \cdot (\partial_i u_j)\partial_j\bfxi\dd\bfx,
+\end{equation}
+with the $\sigma\abs{\nabla\bfxi}^2$ amplification absent. This cancellation is specific to the incompressible three-dimensional vorticity-stretching structure shared by Euler and Navier--Stokes, and does not occur at any other value of $a$.
+
+To see why $a = 2$ is distinguished, note that the inviscid material derivative gives $D_t\eta = \sigma\eta$ and $D_t\bfxi = P_{\bfxi^\perp}S\bfxi = S\bfxi - \sigma\bfxi$. Differentiating,
+\[
+D_t\partial_i\bfxi = \partial_i(D_t\bfxi) - (\partial_i u_j)\partial_j\bfxi = (\partial_i S)\bfxi + S\partial_i\bfxi - (\partial_i\sigma)\bfxi - \sigma\partial_i\bfxi - (\partial_i u_j)\partial_j\bfxi.
+\]
+Since $\bfxi \cdot \partial_i\bfxi = 0$, the term $(\partial_i\sigma)\bfxi$ vanishes upon dotting with $\partial_i\bfxi$. The contribution from $D_t\eta^a = a\sigma\eta^a$ produces a coefficient $a$ on $\int\eta^a\sigma\abs{\nabla\bfxi}^2\dd\bfx$, while the $-\sigma\partial_i\bfxi$ term above produces $-2\int\eta^a\sigma\abs{\nabla\bfxi}^2\dd\bfx$. These cancel when $a = 2$.
+
+The viscous contribution to $\frac{d}{dt}\Dtwo$ contains a dissipative term $-2\nu\int\eta^2\abs{\nabla^2\bfxi}^2\dd\bfx$ together with indefinite terms involving $\nabla\eta$, $\nabla^2\eta$, and their coupling to $\nabla\bfxi$. These viscous terms are not displayed here; their detailed structure does not yield a closed inequality.
+
+\subsection{The remaining obstruction}
+
+Despite the cancellation, the evolution of $\Dtwo$ contains terms not controlled by $\Dtwo$ or enstrophy alone. The term $\int\eta^2\partial_i\bfxi \cdot (\partial_i S)\bfxi\dd\bfx$ requires control of $\nabla S$, hence $\nabla\bfomega$ via Biot--Savart and Calder\'on--Zygmund theory \cite{Stein1970}. Since $\nabla\bfomega = \bfxi \otimes \nabla\eta + \eta\nabla\bfxi$, only the angular component $\eta\nabla\bfxi$ is controlled by $\Dtwo$; the amplitude gradient $\nabla\eta$ escapes. Adding $\int\abs{\nabla\eta}^2\dd\bfx$ recovers $\int\abs{\nabla\bfomega}^2\dd\bfx$, whose evolution requires still higher derivatives---an infinite hierarchy.
+
+A further subtlety concerns nonlocal interactions. The functional $\Dtwo$ is local: it measures directional gradients at each point. Two high-vorticity regions with internally constant but mutually orthogonal directions, separated by a low-vorticity gap, yield $\Dtwo \approx 0$ despite being coupled nonlocally through the Biot--Savart kernel. The conditional criterion (Theorem \ref{thm:main}) is unaffected---the angular identity is pointwise---but proving $\Dtwo \in L^{2/3}$ unconditionally would require addressing this nonlocal gap.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussion}\label{sec:discussion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The unconditional question}
+
+Theorem \ref{thm:main} reduces the global regularity problem to the following:
+
+\begin{conjecture}\label{conj:main}
+Let $\bfu$ be the maximal strong solution of the 3D incompressible Navier--Stokes equations with smooth finite-energy initial data on $[0,T^*)$. If $T^* < \infty$, then
+\[
+\int_0^{T^*}\Dtwo(t)^{2/3}\dd t < \infty.
+\]
+\end{conjecture}
+
+By Theorem \ref{thm:main}, any finite-time singularity must force $\int_0^{T^*}\Dtwo(t)^{2/3}\dd t = \infty$. Thus global regularity would follow from proving the opposite \emph{a priori} statement: that for every maximal strong solution with smooth finite-energy data, the above integral remains finite on every finite time interval.
+
+A proof of Conjecture \ref{conj:main} would establish global regularity. The $a = 2$ cancellation (Section \ref{sec:evolution}) eliminates the most obvious superlinear growth mechanism in $\frac{d}{dt}\Dtwo$, but the remaining terms require additional cancellations or bounds that do not follow from current estimates. Possible approaches include: (A) discovering further cancellations specific to Navier--Stokes geometry in the escaping terms; (B) constructing a modified functional that absorbs the escaping terms without climbing the Sobolev hierarchy; (C) approaching $\Dtwo \in L^{2/3}$ through a method that does not pass through the evolution equation of $\Dtwo$; or (D) replacing $\Dtwo$ with a nonlocal directional Fisher information
+\[
+\mathcal{D}_{\mathrm{nl}}(t) = \iint K(\bfx - \bfy)\,\eta(\bfx)^2\eta(\bfy)\,\abs{\bfxi(\bfx) \times \bfxi(\bfy)}^2\dd\bfx\dd\bfy,
+\]
+with a kernel modeled on the Biot--Savart stretching kernel, capturing pairwise directional interactions across spatially separated high-vorticity regions. The pairwise angular weight $\abs{\bfxi(\bfx) \times \bfxi(\bfy)}^2$ is closely related to the factor $\abs{\sin\angle(\bfomega(\bfx),\bfomega(\bfy))}$ appearing in the kernel estimates of Dascaliuc, Gruji\'c, and Jolly \cite{DGJ2015}, where it enters with a single power against a $\abs{\bfx - \bfy}^{-3}$ kernel in the analysis of H\"older-coherent flows.
+
+Computational studies of instantaneous enstrophy optimization \cite{LuDoering2008} suggest that worst-case growth mechanisms may not be dynamically sustained under the forward Navier--Stokes evolution. If this depletion phenomenon could be formalized, it would provide evidence for Conjecture \ref{conj:main}.
+
+\begin{question}\label{q:family}
+Does the family $\{\mathcal{D}_a\}_{a \geq 1}$ admit an $a$-independent integral identity capturing the cancellation observed at $a = 2$?
+\end{question}
+
+\subsection{What this paper does not prove}
+
+This paper does not prove global regularity. It does not prove that $\Dtwo \in L^{2/3}(0,T)$ holds unconditionally. It does not address Type-I or Type-II blow-up classifications, and it does not improve the known unconditional a priori bounds on any norm of the solution. The result is a scale-critical continuation criterion: a sufficient condition for regularity that is, to our knowledge, new and generally incomparable with the existing directional criteria of Constantin--Fefferman and Beir\~ao da Veiga--Berselli, although it is implied by the $L^4_t L^\infty_x$ endpoint of the latter.
+
+\subsection{The physical interpretation}
+
+The angular identity (Proposition \ref{prop:angular}) reveals that the stretching integral---the sole source of enstrophy growth---does not involve derivatives of vorticity magnitude, only angular derivatives of vorticity direction weighted by enstrophy density. The vorticity magnitude still appears through the weight $\abs{\bfomega}^2$ and through the velocity $\bfu$ (nonlocally determined by $\bfomega$), but the \emph{differential} content of the stretching mechanism is purely geometric. Vortex stretching requires velocity gradients that rotate the spinning axis across space; if spinning axes are locally coherent, the angular contribution to stretching is depleted.
+
+In the entropy-negentropy framework of \S\ref{sec:framework}, the conditional criterion can be interpreted as follows: the negentropic cascade can redistribute energy freely between scales (this is harmless advective transfer), but it cannot amplify enstrophy unless the vorticity direction field becomes sufficiently disordered in the enstrophy-weighted sense. If the directional Fisher information remains controlled---if the entropy-negentropy cycle dissipates directional disorder before it can accumulate without bound---then blow-up is prevented. The question of global regularity becomes: does the Navier--Stokes evolution enforce this directional coherence?
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Development and verification}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The idea behind this paper began with a framework the author developed for how order and disorder compete in physical systems, described in \S\ref{sec:framework}. That framework suggested treating blow-up as a form of disorder, and treating the alignment of the vorticity direction field as the structure that holds it back.
+
+The author then examined a range of Navier--Stokes scenarios through that lens, moving back and forth between physical reasoning and mathematical attack until the idea had a workable mathematical foundation. That work was done with the assistance of large language models, Claude from Anthropic and GPT-5.5 Pro from OpenAI, whose role was to turn the author's physical reasoning into formal mathematics. The work ran across many separate sessions, with conceptual directions, candidate functionals, lemmas, dead ends, and abandoned branches carried from one session to the next, both so that dead ends were not repeated and so that they could be examined for where they converged, which constraints kept reappearing, and how those constraints narrowed what could still work.
+
+The author chose the problem, selected and rejected the candidate functionals, and decided to work inside the enstrophy equation rather than the spectral transfer. The mathematical derivations, including the angular identity in Proposition \ref{prop:angular} and the estimates in Section \ref{sec:proof}, were produced by the models under the author's direction. They were then reviewed many times over by those same models, with each round asked to find errors, until nothing further could be found beyond wording.
+
+The manuscript itself was written the same way. A first draft was produced by the models from a written record of the mathematical results, and the author then revised it across several versions, directing its structure, framing, and wording.
+
+The author checked the citations independently. The literature search and the check for novelty were also done with model assistance.
+
+The proof has not been checked by an independent human expert.
+
+The author takes full responsibility for the contents of this paper.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{thebibliography}{99}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibitem{Amari2000}
+S.~Amari and H.~Nagaoka,
+\emph{Methods of Information Geometry},
+Translations of Mathematical Monographs \textbf{191}, American Mathematical Society, 2000.
+
+\bibitem{BKM1984}
+J.~T.~Beale, T.~Kato, and A.~Majda,
+\emph{Remarks on the breakdown of smooth solutions for the {3-D} {E}uler equations},
+Comm.\ Math.\ Phys.\ \textbf{94} (1984), 61--66.
+
+\bibitem{BdVBerselli2002}
+H.~Beir\~ao da Veiga and L.~C.~Berselli,
+\emph{On the regularizing effect of the vorticity direction in incompressible viscous flows},
+Differ.\ Integral Equ.\ \textbf{15} (2002), 345--356.
+
+\bibitem{BdVGigaGrujic2018}
+H.~Beir\~ao da Veiga, Y.~Giga, and Z.~Gruji\'c,
+\emph{Vorticity direction and regularity of solutions to the {N}avier--{S}tokes equations},
+in Handbook of Mathematical Analysis in Mechanics of Viscous Fluids, Springer (2018), 901--932.
+
+\bibitem{CheskidovShvydkoy2014}
+A.~Cheskidov and R.~Shvydkoy,
+\emph{A unified approach to regularity problems for the {3D} {N}avier--{S}tokes and {E}uler equations: the use of {K}olmogorov's dissipation range},
+J.\ Math.\ Fluid Mech.\ \textbf{16} (2014), 263--273.
+
+\bibitem{Constantin1990}
+P.~Constantin,
+\emph{{N}avier--{S}tokes equations and area of interfaces},
+Comm.\ Math.\ Phys.\ \textbf{129} (1990), 241--266.
+
+\bibitem{Constantin1994}
+P.~Constantin,
+\emph{Geometric statistics in turbulence},
+SIAM Review \textbf{36} (1994), 73--98.
+
+\bibitem{ConstantinFefferman1993}
+P.~Constantin and C.~Fefferman,
+\emph{Direction of vorticity and the problem of global regularity for the {N}avier--{S}tokes equations},
+Indiana Univ.\ Math.\ J.\ \textbf{42} (1993), 775--789.
+
+\bibitem{CFM1996}
+P.~Constantin, C.~Fefferman, and A.~J.~Majda,
+\emph{Geometric constraints on potentially singular solutions for the {3-D} {E}uler equations},
+Comm.\ Partial Differential Equations \textbf{21} (1996), 559--571.
+
+\bibitem{DGJ2015}
+R.~Dascaliuc, Z.~Gruji\'c, and M.~S.~Jolly,
+\emph{Effect of vorticity coherence on energy-enstrophy bounds for the {3D} {N}avier--{S}tokes equations},
+J.\ Math.\ Fluid Mech.\ \textbf{17} (2015), 393--410.
+
+\bibitem{ESS2003}
+L.~Escauriaza, G.~A.~Seregin, and V.~\v{S}ver\'ak,
+\emph{$L_{3,\infty}$-solutions of {N}avier--{S}tokes equations and backward uniqueness},
+Russian Math.\ Surveys \textbf{58} (2003), 211--250.
+
+\bibitem{Fefferman2000}
+C.~L.~Fefferman,
+\emph{Existence and smoothness of the {N}avier--{S}tokes equation},
+Clay Mathematics Institute Millennium Problem Description (2000).
+
+\bibitem{Fisher1925}
+R.~A.~Fisher,
+\emph{Theory of statistical estimation},
+Proc.\ Cambridge Philos.\ Soc.\ \textbf{22} (1925), 700--725.
+
+\bibitem{GrujicGuberovic2010}
+Z.~Gruji\'c and R.~Guberovi\'c,
+\emph{Localization of analytic regularity criteria on the vorticity and balance between the vorticity magnitude and coherence of the vorticity direction in the {3D} {NSE}},
+Comm.\ Math.\ Phys.\ \textbf{298} (2010), 407--418.
+
+\bibitem{GuillenSilvestre2025}
+N.~Guill\'en and L.~Silvestre,
+\emph{The {L}andau equation does not blow up},
+Acta Math.\ \textbf{234} (2025), 315--375.
+
+\bibitem{Kato1984}
+T.~Kato,
+\emph{Strong {$L^p$}-solutions of the {N}avier--{S}tokes equation in {$\R^m$}, with applications to weak solutions},
+Math.\ Z.\ \textbf{187} (1984), 471--480.
+
+\bibitem{Ladyzhenskaya1969}
+O.~A.~Ladyzhenskaya,
+\emph{The Mathematical Theory of Viscous Incompressible Flow},
+Gordon and Breach, 1969.
+
+\bibitem{Leray1934}
+J.~Leray,
+\emph{Sur le mouvement d'un liquide visqueux emplissant l'espace},
+Acta Math.\ \textbf{63} (1934), 193--248.
+
+\bibitem{LuDoering2008}
+L.~Lu and C.~R.~Doering,
+\emph{Limits on enstrophy growth for solutions of the three-dimensional {N}avier--{S}tokes equations},
+Indiana Univ.\ Math.\ J.\ \textbf{57} (2008), 2693--2727.
+
+\bibitem{MajdaBertozzi2002}
+A.~J.~Majda and A.~L.~Bertozzi,
+\emph{Vorticity and Incompressible Flow},
+Cambridge University Press, 2002.
+
+\bibitem{Nirenberg1959}
+L.~Nirenberg,
+\emph{On elliptic partial differential equations},
+Ann.\ Scuola Norm.\ Sup.\ Pisa Cl.\ Sci.\ \textbf{13} (1959), 115--162.
+
+\bibitem{Prodi1959}
+G.~Prodi,
+\emph{Un teorema di unicit\`a per le equazioni di {N}avier--{S}tokes},
+Ann.\ Mat.\ Pura Appl.\ \textbf{48} (1959), 173--182.
+
+\bibitem{Schrodinger1944}
+E.~Schr\"odinger,
+\emph{What is Life? The Physical Aspect of the Living Cell},
+Cambridge University Press, 1944.
+
+\bibitem{Serrin1962}
+J.~Serrin,
+\emph{On the interior regularity of weak solutions of the {N}avier--{S}tokes equations},
+Arch.\ Rational Mech.\ Anal.\ \textbf{9} (1962), 187--195.
+
+\bibitem{Stam1959}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of {F}isher and {S}hannon},
+Information and Control \textbf{2} (1959), 101--112.
+
+\bibitem{Stein1970}
+E.~M.~Stein,
+\emph{Singular Integrals and Differentiability Properties of Functions},
+Princeton University Press, 1970.
+
+\bibitem{Tao2016}
+T.~Tao,
+\emph{Finite time blowup for an averaged three-dimensional {N}avier--{S}tokes equation},
+J.\ Amer.\ Math.\ Soc.\ \textbf{29} (2016), 601--674.
+
+\end{thebibliography}
+
+\end{document}

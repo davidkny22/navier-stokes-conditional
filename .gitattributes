@@ -1,0 +1,5 @@
+# This repository carries SHA256 checksums, a GPG signature over them, and
+# OpenTimestamps proofs. Any line-ending translation on checkout would change
+# file bytes and break every one of those. Treat all content as binary so that
+# a clone on any platform is byte-identical to what was signed and timestamped.
+* -text

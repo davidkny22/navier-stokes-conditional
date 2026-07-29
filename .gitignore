@@ -1,0 +1,26 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Development files (not for public repo)
+navier-stokes-paper-v*.tex
+navier-stokes-paper-v*.pdf
+navier-stokes-paper.tex
+navier-stokes-paper.pdf
+navier-stokes-synthesis.md
+context-for-continuation*.md
+ChatGPT-*.md
+*-transcript.md
+
+# Preserved history and prior provenance bundle (local only)
+.git-old-repo/
+provenance-2026-05-03/
+.remember/
+files (1).zip
